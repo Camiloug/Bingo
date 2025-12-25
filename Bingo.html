@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Bolillero de Bingo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            text-align: center;
+            padding-top: 40px;
+        }
+
+        h1 {
+            font-size: 40px;
+            margin-bottom: 20px;
+        }
+
+        #balota {
+            font-size: 70px;
+            font-weight: bold;
+            margin: 20px 0;
+            width: 250px;
+            height: 120px;
+            line-height: 120px;
+            margin-left: auto;
+            margin-right: auto;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+        }
+
+        .animando {
+            animation: girar 0.2s infinite;
+        }
+
+        @keyframes girar {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(5deg); }
+            50% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        button {
+            font-size: 18px;
+            padding: 10px 20px;
+            margin: 8px;
+            cursor: pointer;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+        }
+
+        button.reiniciar {
+            background-color: #c0392b;
+        }
+
+        #contador {
+            margin-top: 10px;
+            font-size: 18px;
+        }
+
+        .grupo {
+            margin-top: 20px;
+        }
+
+        .numero {
+            display: inline-block;
+            margin: 4px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            background-color: #ddd;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🎱 Bolillero de Bingo</h1>
+
+<div id="balota">🎲</div>
+
+<button onclick="sacarBalota()">Sacar balota</button>
+<button class="reiniciar" onclick="reiniciarBingo()">Reiniciar</button>
+
+<div id="contador">Balotas restantes: 75</div>
+
+<div id="historial"></div>
+
+<script>
+    let balotas = [];
+    let salidas = [];
+    const ordenLetras = ["B", "I", "N", "G", "O"];
+
+    function inicializarBalotas() {
+        balotas = [];
+        salidas = [];
+        const letras = [
+            { letra: "B", min: 1, max: 15 },
+            { letra: "I", min: 16, max: 30 },
+            { letra: "N", min: 31, max: 45 },
+            { letra: "G", min: 46, max: 60 },
+            { letra: "O", min: 61, max: 75 }
+        ];
+
+        letras.forEach(g => {
+            for (let i = g.min; i <= g.max; i++) {
+                balotas.push({ letra: g.letra, numero: i });
+            }
+        });
+
+        document.getElementById("balota").textContent = "🎲";
+        document.getElementById("contador").textContent =
+            "Balotas restantes: 75";
+        document.getElementById("historial").innerHTML = "";
+    }
+
+    function sacarBalota() {
+        if (balotas.length === 0) {
+            document.getElementById("balota").textContent = "🎉";
+            return;
+        }
+
+        const balotaDiv = document.getElementById("balota");
+        balotaDiv.classList.add("animando");
+
+        // Simula el giro del bolillero
+        setTimeout(() => {
+            balotaDiv.classList.remove("animando");
+
+            const indice = Math.floor(Math.random() * balotas.length);
+            const balota = balotas.splice(indice, 1)[0];
+            salidas.push(balota);
+
+            balotaDiv.textContent = `${balota.letra}-${balota.numero}`;
+            document.getElementById("contador").textContent =
+                `Balotas restantes: ${balotas.length}`;
+
+            ordenarYMostrar();
+        }, 1200);
+    }
+
+    function ordenarYMostrar() {
+        salidas.sort((a, b) => {
+            if (a.letra !== b.letra) {
+                return ordenLetras.indexOf(a.letra) - ordenLetras.indexOf(b.letra);
+            }
+            return a.numero - b.numero;
+        });
+
+        const historial = document.getElementById("historial");
+        historial.innerHTML = "";
+
+        ordenLetras.forEach(letra => {
+            const grupo = salidas.filter(b => b.letra === letra);
+            if (grupo.length > 0) {
+                const div = document.createElement("div");
+                div.className = "grupo";
+                div.innerHTML = `<h2>${letra}</h2>`;
+
+                grupo.forEach(b => {
+                    const span = document.createElement("span");
+                    span.className = "numero";
+                    span.textContent = b.numero;
+                    div.appendChild(span);
+                });
+
+                historial.appendChild(div);
+            }
+        });
+    }
+
+    function reiniciarBingo() {
+        inicializarBalotas();
+    }
+
+    inicializarBalotas();
+</script>
+
+</body>
+</html>
