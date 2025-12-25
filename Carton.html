@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Cartón de Bingo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #f4f4f4;
+            padding-top: 30px;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: auto;
+            background: white;
+        }
+
+        th, td {
+            width: 60px;
+            height: 60px;
+            border: 2px solid #000;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        th {
+            background: #2c3e50;
+            color: white;
+            cursor: default;
+        }
+
+        td.marcado {
+            background-color: #27ae60;
+            color: white;
+            text-decoration: line-through;
+        }
+
+        td.free {
+            background-color: #f1c40f;
+            font-weight: bold;
+            cursor: default;
+        }
+
+        #mensaje {
+            margin-top: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #c0392b;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🎟️ Bingo JJ Eventos y Recreacion</h1>
+
+<table id="carton">
+    <tr>
+        <th>B</th>
+        <th>I</th>
+        <th>N</th>
+        <th>G</th>
+        <th>O</th>
+    </tr>
+</table>
+
+<button onclick="nuevoCarton()">Nuevo cartón</button>
+
+<div id="mensaje"></div>
+
+<script>
+    const rangos = [
+        [1, 15],
+        [16, 30],
+        [31, 45],
+        [46, 60],
+        [61, 75]
+    ];
+
+    let estado = {
+        carton: [],
+        marcados: []
+    };
+
+    function numeroAleatorio(min, max, usados) {
+        let n;
+        do {
+            n = Math.floor(Math.random() * (max - min + 1)) + min;
+        } while (usados.includes(n));
+        return n;
+    }
+
+    function generarCarton() {
+        estado.carton = [];
+        estado.marcados = [];
+        let usados = [[], [], [], [], []];
+
+        for (let f = 0; f < 5; f++) {
+            let fila = [];
+            for (let c = 0; c < 5; c++) {
+                if (f === 2 && c === 2) {
+                    fila.push("FREE");
+                    estado.marcados.push("2-2"); // FREE marcada
+                } else {
+                    const num = numeroAleatorio(
+                        rangos[c][0],
+                        rangos[c][1],
+                        usados[c]
+                    );
+                    usados[c].push(num);
+                    fila.push(num);
+                }
+            }
+            estado.carton.push(fila);
+        }
+
+        guardarEstado();
+        mostrarCarton();
+    }
+
+    function mostrarCarton() {
+        const tabla = document.getElementById("carton");
+        document.getElementById("mensaje").textContent = "";
+
+        while (tabla.rows.length > 1) {
+            tabla.deleteRow(1);
+        }
+
+        estado.carton.forEach((fila, f) => {
+            const tr = document.createElement("tr");
+
+            fila.forEach((celda, c) => {
+                const td = document.createElement("td");
+                td.textContent = celda;
+
+                const clave = `${f}-${c}`;
+
+                if (celda === "FREE") {
+                    td.classList.add("free");
+                } else {
+                    if (estado.marcados.includes(clave)) {
+                        td.classList.add("marcado");
+                    }
+
+                    td.onclick = () => toggleMarca(f, c, td);
+                }
+
+                tr.appendChild(td);
+            });
+
+            tabla.appendChild(tr);
+        });
+    }
+
+    function toggleMarca(f, c, td) {
+        const clave = `${f}-${c}`;
+
+        if (estado.marcados.includes(clave)) {
+            estado.marcados = estado.marcados.filter(x => x !== clave);
+            td.classList.remove("marcado");
+        } else {
+            estado.marcados.push(clave);
+            td.classList.add("marcado");
+        }
+
+        guardarEstado();
+        verificarBingo();
+    }
+
+    function verificarBingo() {
+       function verificarBingo() {
+    if (estado.marcados.length === 24) {
+        mostrarBingo("🎉 ¡BINGO COMPLETO! 🎉");
+    } else {
+        document.getElementById("mensaje").textContent = "";
+    }
+}
+
+    }
+
+    function mostrarBingo(texto) {
+        document.getElementById("mensaje").textContent = texto;
+    }
+
+    function guardarEstado() {
+        localStorage.setItem("estadoBingo", JSON.stringify(estado));
+    }
+
+    function cargarEstado() {
+        const guardado = localStorage.getItem("estadoBingo");
+        if (guardado) {
+            estado = JSON.parse(guardado);
+            mostrarCarton();
+            verificarBingo();
+        } else {
+            generarCarton();
+        }
+    }
+
+    function nuevoCarton() {
+        localStorage.removeItem("estadoBingo");
+        generarCarton();
+    }
+
+    cargarEstado();
+</script>
+
+</body>
+</html>
